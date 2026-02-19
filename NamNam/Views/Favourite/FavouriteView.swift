@@ -10,7 +10,6 @@ struct FavoritesView: View {
     @EnvironmentObject var savedViewModel: SavedMealViewModel
 
     var body: some View {
-        NavigationStack {
             Group {
                 if savedViewModel.favorites.isEmpty {
                     VStack(spacing: 16) {
@@ -48,7 +47,6 @@ struct FavoritesView: View {
             .onAppear {
                 savedViewModel.fetchFavorites()
             }
-        }
     }
 }
 

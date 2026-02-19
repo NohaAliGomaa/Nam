@@ -97,4 +97,13 @@ class CoreDataManager: ObservableObject {
             try? context.save()
         }
     }
+    func removeScheduled(id: String) {
+        let request: NSFetchRequest<SavedMeal> = SavedMeal.fetchRequest()
+        request.predicate = NSPredicate(format: "id == %@", id)
+        if let result = try? context.fetch(request).first {
+            result.isScheduled = false
+            result.scheduledDate = nil
+            saveContext()
+        }
+    }
 }

@@ -13,5 +13,6 @@ protocol SavedMealRepositoryProtocol {
     func fetchFavorites() -> [SavedMeal]
     func scheduleMeal(meal: Meal, date: Date)
     func fetchScheduled() -> [SavedMeal]
-    func isScheduled(id: String) -> Bool 
+    func isScheduled(id: String) -> Bool
+    func removeScheduled(id: String)
 }

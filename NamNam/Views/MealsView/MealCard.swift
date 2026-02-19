@@ -5,8 +5,10 @@ struct MealCard: View {
     @State private var isFavorite = false
     @State private var showDatePicker = false
     @State private var selectedDate = Date()
+    @State private var isScheduled = false
 
     var meal: MealDetail?
+    @EnvironmentObject var savedViewModel: SavedMealViewModel
 
     var body: some View {
         ZStack {
@@ -16,14 +18,16 @@ struct MealCard: View {
                 KFImage(url)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 350, height: 300) // fixed frame
+                    .frame(width: 350, height: 300)
                     .clipped()
+                    .allowsHitTesting(false) // 👈
             } else {
                 Image(systemName: "photo")
                     .resizable()
                     .scaledToFill()
                     .frame(width: 350, height: 300)
                     .clipped()
+                    .allowsHitTesting(false) // 👈
             }
 
             // Gradient overlay
@@ -33,21 +37,30 @@ struct MealCard: View {
                 endPoint: .bottom
             )
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            
-            // Top Buttons
+            .allowsHitTesting(false) // 👈
+
+            // Top Buttons — your exact structure
             VStack {
                 HStack {
                     Spacer()
 
                     // Calendar Button
                     Button {
-                        showDatePicker.toggle()
+                        if isScheduled {
+                            if let meal {
+                                let mealId = meal.idMeal
+                                savedViewModel.removeScheduled(id: mealId)
+                                isScheduled = false
+                            }
+                        } else {
+                            showDatePicker = true
+                        }
                     } label: {
-                        Image(systemName: "calendar")
+                        Image(systemName: isScheduled ? "calendar.badge.checkmark" : "calendar")
                             .foregroundColor(.white)
                             .font(.system(size: 18))
                             .padding(10)
-                            .background(Color.green.opacity(0.8))
+                            .background(isScheduled ? Color.blue.opacity(0.8) : Color.green.opacity(0.8))
                             .clipShape(Circle())
                     }
 
@@ -55,6 +68,17 @@ struct MealCard: View {
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                             isFavorite.toggle()
+                            if let meal {
+                                // Convert MealDetail to Meal for saving
+                                let mealToSave = Meal(
+                                    idMeal: meal.idMeal,
+                                    strMeal: meal.strMeal,
+                                    strCategory: meal.strCategory,
+                                    strArea: meal.strArea,
+                                    strMealThumb: meal.thumbnail
+                                )
+                                savedViewModel.toggleFavorite(meal: mealToSave)
+                            }
                         }
                     } label: {
                         Image(systemName: isFavorite ? "heart.fill" : "heart")
@@ -85,25 +109,76 @@ struct MealCard: View {
                     .font(.system(size: 16))
                     .foregroundColor(.white.opacity(0.9))
             }
+            .allowsHitTesting(false) // 👈
             .padding()
         }
-        .frame(width: 350, height: 300) // fixed frame
+        .frame(width: 350, height: 300)
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .shadow(radius: 10)
         .padding()
+        .onAppear {
+            if let meal {
+                isFavorite = savedViewModel.isFavorite(id: meal.idMeal)
+                isScheduled = savedViewModel.isScheduled(id: meal.idMeal)
+            }
+        }
+        // Schedule Sheet
         .sheet(isPresented: $showDatePicker) {
-            DatePicker(
-                "Select Date",
-                selection: $selectedDate,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.graphical)
-            .padding()
+            VStack(spacing: 20) {
+                Text("Schedule Meal")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .padding(.top)
+
+                if let name = meal?.strMeal {
+                    Text(name)
+                        .font(.headline)
+                        .foregroundColor(.gray)
+                }
+
+                DatePicker("Select Date", selection: $selectedDate, in: Date()..., displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .padding()
+
+                Button {
+                    if let meal {
+                        let mealToSave = Meal(
+                            idMeal: meal.idMeal,
+                            strMeal: meal.strMeal,
+                            strCategory: meal.strCategory,
+                            strArea: meal.strArea,
+                            strMealThumb: meal.thumbnail
+                        )
+                        savedViewModel.scheduleMeal(meal: mealToSave, date: selectedDate)
+                        NotificationManager.shared.scheduleMealNotification(meal: mealToSave, date: selectedDate)
+                        isScheduled = true
+                    }
+                    showDatePicker = false
+                } label: {
+                    Text("Save to Schedule")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.green)
+                        .cornerRadius(16)
+                        .padding(.horizontal)
+                }
+
+                Button {
+                    showDatePicker = false
+                } label: {
+                    Text("Cancel")
+                        .foregroundColor(.red)
+                        .padding(.bottom)
+                }
+            }
+            .presentationDetents([.medium])
         }
     }
 }
 
 #Preview {
-    MealCard(
-    )
+    MealCard()
+        .environmentObject(SavedMealViewModel())
 }

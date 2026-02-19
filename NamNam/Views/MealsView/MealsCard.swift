@@ -38,7 +38,16 @@ struct MealsCard: View {
 
                     // Calendar Button
                     Button {
-                        showDatePicker.toggle()
+                        if isScheduled {
+                            // second tap — remove schedule
+                            if let meal {
+                                savedViewModel.removeScheduled(id: meal.idMeal)
+                                isScheduled = false
+                            }
+                        } else {
+                            // first tap — open picker
+                            showDatePicker = true
+                        }
                     } label: {
                         Image(systemName: isScheduled ? "calendar.badge.checkmark" : "calendar")
                             .foregroundColor(.white)
@@ -119,13 +128,14 @@ struct MealsCard: View {
                         .foregroundColor(.gray)
                 }
 
-                DatePicker("Select Date", selection: $selectedDate, displayedComponents: .date)
+                DatePicker("Select Date", selection: $selectedDate , in: Date()..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .padding()
 
                 Button {
                     if let meal {
-                        savedViewModel.scheduleMeal(meal: meal, date: selectedDate) // 👈 save
+                        savedViewModel.scheduleMeal(meal: meal, date: selectedDate)
+                        NotificationManager.shared.scheduleMealNotification(meal: meal, date: selectedDate) // 👈
                         isScheduled = true
                     }
                     showDatePicker = false

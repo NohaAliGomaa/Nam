@@ -21,6 +21,7 @@ struct AllMealsView: View {
                 .padding(.horizontal)
             }
         }.onAppear(){
+            guard viewModel.meals.isEmpty else { return } // 👈
             viewModel.loadAllMeals()
         }
         .navigationTitle("All Meals")

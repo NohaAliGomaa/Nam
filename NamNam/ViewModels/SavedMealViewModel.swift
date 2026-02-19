@@ -45,4 +45,9 @@ final class SavedMealViewModel: ObservableObject {
     func isScheduled(id: String) -> Bool {
         repository.isScheduled(id: id)
     }
+    func removeScheduled(id: String) {
+        repository.removeScheduled(id: id)
+        NotificationManager.shared.cancelNotification(mealId: id)
+        fetchScheduled()
+    }
 }

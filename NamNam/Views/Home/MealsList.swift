@@ -11,7 +11,6 @@ struct MealsList: View {
     @ObservedObject var viewModel: MealsViewModel
 
     var body: some View {
-        NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 16) {
 
@@ -34,8 +33,8 @@ struct MealsList: View {
                 .padding()
             }
             .onAppear {
+                guard viewModel.meals.isEmpty else { return }
                 viewModel.loadAllMeals()
             }
-        }
     }
 }

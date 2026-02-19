@@ -35,5 +35,7 @@ class SavedMealRepository: SavedMealRepositoryProtocol {
     func isScheduled(id: String) -> Bool {
         coreData.isScheduled(id: id)
     }
-    
+    func removeScheduled(id: String) {
+        coreData.removeScheduled(id: id)
+    }
 }

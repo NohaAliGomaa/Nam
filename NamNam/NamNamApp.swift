@@ -14,6 +14,7 @@ struct NamNamApp: App {
     init() {
            KingfisherManager.shared.cache.memoryStorage.config.totalCostLimit = 50 * 1024 * 1024
            KingfisherManager.shared.cache.memoryStorage.config.countLimit = 20
+           NotificationManager.shared.requestPermission() 
        }
        
     var body: some Scene {

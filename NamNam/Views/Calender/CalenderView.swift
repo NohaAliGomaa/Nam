@@ -11,7 +11,6 @@ struct ScheduleView: View {
     @EnvironmentObject var savedViewModel: SavedMealViewModel
 
     var body: some View {
-        NavigationStack {
             Group {
                 if savedViewModel.scheduled.isEmpty {
                     VStack(spacing: 16) {
@@ -65,7 +64,6 @@ struct ScheduleView: View {
             .onAppear {
                 savedViewModel.fetchScheduled()
             }
-        }
     }
 }
 
