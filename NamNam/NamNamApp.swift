@@ -6,15 +6,20 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 @main
 struct NamNamApp: App {
-    let persistenceController = PersistenceController.shared
-
+    @StateObject private var savedViewModel = SavedMealViewModel()
+    init() {
+           KingfisherManager.shared.cache.memoryStorage.config.totalCostLimit = 50 * 1024 * 1024
+           KingfisherManager.shared.cache.memoryStorage.config.countLimit = 20
+       }
+       
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .environmentObject(savedViewModel)
         }
     }
 }
