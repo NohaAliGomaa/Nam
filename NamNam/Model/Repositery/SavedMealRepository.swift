@@ -38,4 +38,7 @@ class SavedMealRepository: SavedMealRepositoryProtocol {
     func removeScheduled(id: String) {
         coreData.removeScheduled(id: id)
     }
+    func clearAll() {
+        coreData.clearAll()
+    }
 }

@@ -15,4 +15,5 @@ protocol SavedMealRepositoryProtocol {
     func fetchScheduled() -> [SavedMeal]
     func isScheduled(id: String) -> Bool
     func removeScheduled(id: String)
+    func clearAll() 
 }

@@ -9,6 +9,7 @@ import Foundation
 @MainActor
 final class MealDetailViewModel: ObservableObject {
     @Published var meal: MealDetail?
+    @Published var randomMeal: Meal?
     @Published var isLoading = false
     @Published var errorMessage: String?
     
@@ -36,18 +37,17 @@ final class MealDetailViewModel: ObservableObject {
         }
     }
     
-    func loadRandomMeal() {
-        Task {
-            isLoading = true
-            errorMessage = nil
-            
-            do {
-                meal = try await repository.getRandomMeal()
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-            
-            isLoading = false
+    @MainActor
+    func loadRandomMeal() async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            randomMeal = try await repository.getRandomMeal()
+        } catch {
+            errorMessage = error.localizedDescription
         }
+        
+        isLoading = false
     }
 }

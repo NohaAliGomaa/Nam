@@ -52,5 +52,5 @@ struct FavoritesView: View {
 
 #Preview {
     FavoritesView()
-        .environmentObject(SavedMealViewModel())
+      
 }

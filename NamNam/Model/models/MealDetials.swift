@@ -71,39 +71,39 @@ struct MealDetail: Codable, Identifiable {
     var thumbnail: String { strMealThumb ?? "" }
     var youtubeURL: String { strYoutube ?? "" }
     
-     var ingredients: [Ingredient] {
-         let mirror = Mirror(reflecting: self)
-         var result: [Ingredient] = []
-         
-         var ingredientDict: [Int: String] = [:]
-         var measureDict: [Int: String] = [:]
-         
-         for child in mirror.children {
-             guard let label = child.label else { continue }
-             
-             if label.starts(with: "strIngredient"),
-                let value = child.value as? String,
-                !value.trimmingCharacters(in: .whitespaces).isEmpty {
-                 let number = Int(label.replacingOccurrences(of: "strIngredient", with: "")) ?? 0
-                 ingredientDict[number] = value
-             }
-             
-             if label.starts(with: "strMeasure"),
-                let value = child.value as? String,
-                !value.trimmingCharacters(in: .whitespaces).isEmpty {
-                 let number = Int(label.replacingOccurrences(of: "strMeasure", with: "")) ?? 0
-                 measureDict[number] = value
-             }
-         }
-         
-         for i in 1...20 {
-             if let name = ingredientDict[i] {
-                 let measure = measureDict[i] ?? ""
-                 result.append(Ingredient(name: name, measure: measure))
-             }
-         }
-         
-         return result
-     }
+    var ingredients: [Ingredient] {
+        let mirror = Mirror(reflecting: self)
+        var result: [Ingredient] = []
+        
+        var ingredientDict: [Int: String] = [:]
+        var measureDict: [Int: String] = [:]
+        
+        for child in mirror.children {
+            guard let label = child.label else { continue }
+            
+            if label.starts(with: "strIngredient"),
+               let value = child.value as? String,
+               !value.trimmingCharacters(in: .whitespaces).isEmpty {
+                let number = Int(label.replacingOccurrences(of: "strIngredient", with: "")) ?? 0
+                ingredientDict[number] = value
+            }
+            
+            if label.starts(with: "strMeasure"),
+               let value = child.value as? String,
+               !value.trimmingCharacters(in: .whitespaces).isEmpty {
+                let number = Int(label.replacingOccurrences(of: "strMeasure", with: "")) ?? 0
+                measureDict[number] = value
+            }
+        }
+        
+        for i in 1...20 {
+            if let name = ingredientDict[i] {
+                let measure = measureDict[i] ?? ""
+                result.append(Ingredient(name: name, measure: measure))
+            }
+        }
+        
+        return result
+    }
 }
 

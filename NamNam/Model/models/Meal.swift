@@ -10,7 +10,7 @@ struct MealsResponse: Codable {
     let meals: [Meal]?
 }
 
-struct Meal: Codable, Identifiable {
+struct Meal: Codable, Identifiable ,Hashable{
     let idMeal: String
     let strMeal: String
     let strCategory: String?

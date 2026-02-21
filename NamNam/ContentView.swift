@@ -8,18 +8,15 @@
 import SwiftUI
 import CoreData
 
+
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var savedViewModel: SavedMealViewModel
+    @EnvironmentObject var authManager: AuthenticationManager // Add this
     
     var body: some View {
-        NavigationStack {
-           MainTabView()
-                .environmentObject(SavedMealViewModel()) 
-        }
-
+            MainTabView()
+                .environmentObject(savedViewModel)
+                .environmentObject(authManager) // Pass to tabs
     }
-
 }
-
-

@@ -69,5 +69,5 @@ struct ScheduleView: View {
 
 #Preview {
     ScheduleView()
-        .environmentObject(SavedMealViewModel())
+        
 }

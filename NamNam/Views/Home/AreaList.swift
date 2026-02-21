@@ -9,19 +9,20 @@ import SwiftUI
 
 struct AreaListView: View {
     @ObservedObject var viewModel: AreasViewModel
+    @EnvironmentObject var savedViewModel: SavedMealViewModel
     
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 12) {
                 
-                // Categories (limit to 6 for home)
                 ForEach(viewModel.areas.prefix(5)) { area in
                     AreaCard(area: area)
                 }
                 
-                // Small 3-dots navigation
+                // 3-dots navigation to all areas
                 NavigationLink {
                     AllAreas(viewModel: viewModel)
+                        .environmentObject(savedViewModel)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.title3)

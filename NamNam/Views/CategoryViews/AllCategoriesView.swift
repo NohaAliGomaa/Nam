@@ -1,16 +1,10 @@
-//
-//  AllCategoriesView.swift
-//  NamNam
-//
-//  Created by Noha Ali Gomaa on 18/02/2026.
-//
-
 import SwiftUI
 
 struct AllCategoriesView: View {
     @ObservedObject var viewModel: CategoriesViewModel
+    @EnvironmentObject var savedViewModel: SavedMealViewModel
     @State private var searchText = ""
-    
+
     var filtered: [Category] {
         if searchText.isEmpty {
             return viewModel.categories
@@ -20,23 +14,38 @@ struct AllCategoriesView: View {
             }
         }
     }
-    
+
     let columns = [
         GridItem(.flexible()),
         GridItem(.flexible())
     ]
-    
+
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 16) {
+                // ✅ Use filtered not viewModel.categories.prefix(6)
                 ForEach(filtered) { category in
-                    CategoryCard(category: category)
+                    NavigationLink {
+                        AllMealsView(
+                            viewModel: MealsViewModel(),
+                            filter: .category(category.strCategory),
+                            title: category.strCategory
+                        )
+                        .environmentObject(savedViewModel)
+                    } label: {
+                        CategoryCard(category: category)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding()
         }
         .navigationTitle("All Categories")
-        .searchable(text: $searchText,
-                    prompt: "Search categories")
+        .navigationBarTitleDisplayMode(.large)
+        .searchable(text: $searchText, prompt: "Search categories")
+        .onAppear {
+            guard viewModel.categories.isEmpty else { return }
+            viewModel.loadCategories()
+        }
     }
 }

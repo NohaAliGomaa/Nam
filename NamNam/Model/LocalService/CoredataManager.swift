@@ -107,3 +107,39 @@ class CoreDataManager: ObservableObject {
         }
     }
 }
+
+
+// MARK: - Clear All for Current User
+extension CoreDataManager {
+    
+    func clearAllFavorites() {
+        let fetchRequest: NSFetchRequest<NSFetchRequestResult> = SavedMeal.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "isFavorite == true")
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+        
+        do {
+            try context.execute(deleteRequest)
+            saveContext()
+        } catch {
+            print("Failed to clear favorites: \(error)")
+        }
+    }
+    
+    func clearAllScheduled() {
+        let fetchRequest: NSFetchRequest<NSFetchRequestResult> = SavedMeal.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "isScheduled == true")
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+        
+        do {
+            try context.execute(deleteRequest)
+            saveContext()
+        } catch {
+            print("Failed to clear scheduled meals: \(error)")
+        }
+    }
+    
+    func clearAll() {
+        clearAllFavorites()
+        clearAllScheduled()
+    }
+}

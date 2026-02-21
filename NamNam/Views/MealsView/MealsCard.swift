@@ -2,17 +2,34 @@ import SwiftUI
 import Kingfisher
 
 struct MealsCard: View {
+    
     @State private var isFavorite = false
     @State private var showDatePicker = false
     @State private var selectedDate = Date()
     @State private var isScheduled = false
     @State private var isVisible = false
-
+    @State private var showGuestAlert = false
+    
     var meal: Meal?
+    
     @EnvironmentObject var savedViewModel: SavedMealViewModel
-
+    @EnvironmentObject var authManager: AuthenticationManager
+    
     var body: some View {
-        ZStack {
+        NavigationLink {
+            MealDetailsView(mealID: meal?.idMeal ?? "")
+                .environmentObject(savedViewModel)
+                .environmentObject(authManager)
+        } label: {
+            cardContent
+        }
+        .tint(Color.white)
+        .buttonStyle(.plain)
+    }
+    
+    var cardContent: some View {
+        ZStack(alignment: .bottomLeading) {
+            
             // Background Image
             if let urlString = meal?.thumbnail,
                let url = URL(string: urlString) {
@@ -21,31 +38,55 @@ struct MealsCard: View {
                     .scaledToFill()
                     .frame(height: 220)
                     .clipped()
-                    .allowsHitTesting(false) // 👈 key fix
             } else {
-                Image(systemName: "photo")
-                    .resizable()
-                    .scaledToFill()
+                Color.gray
                     .frame(height: 220)
-                    .clipped()
-                    .allowsHitTesting(false) // 👈
             }
-
-            // Top Buttons — your original structure unchanged
+            
+            // Gradient Overlay
+            LinearGradient(
+                colors: [Color.black.opacity(0.7), Color.clear],
+                startPoint: .bottom,
+                endPoint: .top
+            )
+            .frame(height: 100)
+            .frame(maxWidth: .infinity, alignment: .bottom)
+            
+            // Meal Info
+            LazyVStack(alignment: .leading, spacing: 6) {
+                Text(meal?.strMeal ?? "")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+                
+                Text(meal?.strCategory ?? "")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                
+                Text(meal?.strArea ?? "")
+                    .font(.headline)
+                    .foregroundColor(.white)
+            }
+            .padding()
+            
+            // Top Buttons
             VStack {
                 HStack {
                     Spacer()
-
-                    // Calendar Button
+                    
+                    // 📅 Calendar Button
                     Button {
+                        if authManager.user == nil {
+                            showGuestAlert = true
+                            return
+                        }
+                        
                         if isScheduled {
-                            // second tap — remove schedule
                             if let meal {
                                 savedViewModel.removeScheduled(id: meal.idMeal)
                                 isScheduled = false
                             }
                         } else {
-                            // first tap — open picker
                             showDatePicker = true
                         }
                     } label: {
@@ -55,13 +96,19 @@ struct MealsCard: View {
                             .background(isScheduled ? Color.blue.opacity(0.8) : Color.green.opacity(0.8))
                             .clipShape(Circle())
                     }
-
-                    // Favorite Button
+                    .buttonStyle(.borderless)
+                    
+                    // ❤️ Favorite Button
                     Button {
+                        if authManager.user == nil {
+                            showGuestAlert = true
+                            return
+                        }
+                        
                         withAnimation(.spring()) {
                             isFavorite.toggle()
                             if let meal {
-                                savedViewModel.toggleFavorite(meal: meal) // 👈 added
+                                savedViewModel.toggleFavorite(meal: meal)
                             }
                         }
                     } label: {
@@ -72,25 +119,10 @@ struct MealsCard: View {
                             .clipShape(Circle())
                             .scaleEffect(isFavorite ? 1.2 : 1.0)
                     }
+                    .buttonStyle(.borderless)
                 }
                 Spacer()
             }
-            .padding()
-
-            // Bottom Text — your original unchanged
-            VStack {
-                Spacer()
-                Text(meal?.strMeal ?? "")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                Text(meal?.strCategory ?? "")
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.9))
-                Text(meal?.strArea ?? "")
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.9))
-            }
-            .allowsHitTesting(false) // 👈
             .padding()
         }
         .frame(maxWidth: .infinity)
@@ -103,7 +135,7 @@ struct MealsCard: View {
         .animation(.spring(response: 0.5, dampingFraction: 0.7), value: isVisible)
         .onAppear {
             if let meal {
-                isFavorite = savedViewModel.isFavorite(id: meal.idMeal) // 👈 load saved state
+                isFavorite = savedViewModel.isFavorite(id: meal.idMeal)
                 isScheduled = savedViewModel.isScheduled(id: meal.idMeal)
             }
             withAnimation {
@@ -113,57 +145,100 @@ struct MealsCard: View {
         .onDisappear {
             isVisible = false
         }
-
-        // Sheet — upgraded with confirm button
         .sheet(isPresented: $showDatePicker) {
-            VStack(spacing: 20) {
-                Text("Schedule Meal")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .padding(.top)
-
-                if let name = meal?.strMeal {
-                    Text(name)
-                        .font(.headline)
+            scheduleSheet
+        }
+        .overlay {
+            if showGuestAlert {
+                ZStack {
+                    Color.black.opacity(0.4)
+                        .ignoresSafeArea()
+                    
+                    VStack(spacing: 20) {
+                        Text("Sign In Required")
+                            .font(.headline)
+                            .bold()
+                        
+                        VStack(spacing: 4) {
+                            Text("Please sign in to add meals to favorites")
+                            Text("or schedule them.")
+                        }
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
                         .foregroundColor(.gray)
-                }
-
-                DatePicker("Select Date", selection: $selectedDate , in: Date()..., displayedComponents: .date)
-                    .datePickerStyle(.graphical)
-                    .padding()
-
-                Button {
-                    if let meal {
-                        savedViewModel.scheduleMeal(meal: meal, date: selectedDate)
-                        NotificationManager.shared.scheduleMealNotification(meal: meal, date: selectedDate) // 👈
-                        isScheduled = true
+                        
+                        Button {
+                            showGuestAlert = false
+                        } label: {
+                            Text("OK")
+                                .fontWeight(.bold)
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.green)
+                                .cornerRadius(12)
+                        }
                     }
-                    showDatePicker = false
-                } label: {
-                    Text("Save to Schedule")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.green)
-                        .cornerRadius(16)
-                        .padding(.horizontal)
+                    .padding()
+                    .background(Color.white)
+                    .cornerRadius(20)
+                    .padding(40)
+                    .shadow(radius: 20)
                 }
-
-                Button {
-                    showDatePicker = false
-                } label: {
-                    Text("Cancel")
-                        .foregroundColor(.red)
-                        .padding(.bottom)
-                }
+                .transition(.opacity)
+                .animation(.easeInOut, value: showGuestAlert)
             }
-            .presentationDetents([.medium])
         }
     }
-}
-
-#Preview {
-    MealsCard()
-        .environmentObject(SavedMealViewModel())
+    
+    // MARK: - Schedule Sheet
+    
+    var scheduleSheet: some View {
+        VStack(spacing: 20) {
+            Text("Schedule Meal")
+                .font(.title2)
+                .fontWeight(.bold)
+                .padding(.top)
+            
+            if let name = meal?.strMeal {
+                Text(name)
+                    .font(.headline)
+                    .foregroundColor(.gray)
+            }
+            
+            DatePicker(
+                "Select Date",
+                selection: $selectedDate,
+                in: Date()...,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .padding()
+            
+            Button {
+                if let meal {
+                    savedViewModel.scheduleMeal(meal: meal, date: selectedDate)
+                    NotificationManager.shared.scheduleMealNotification(meal: meal, date: selectedDate)
+                    isScheduled = true
+                }
+                showDatePicker = false
+            } label: {
+                Text("Save to Schedule")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.green)
+                    .cornerRadius(16)
+                    .padding(.horizontal)
+            }
+            
+            Button("Cancel") {
+                showDatePicker = false
+            }
+            .foregroundColor(.red)
+            .padding(.bottom)
+        }
+        .presentationDetents([.medium])
+    }
 }

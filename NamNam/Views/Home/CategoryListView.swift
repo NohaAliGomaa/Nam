@@ -2,24 +2,34 @@ import SwiftUI
 
 struct CategoryListView: View {
     @ObservedObject var viewModel: CategoriesViewModel
-    
+    @EnvironmentObject var savedViewModel: SavedMealViewModel
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 12) {
-                
-                // Categories (limit to 6 for home)
+            HStack(spacing: 12) {
                 ForEach(viewModel.categories.prefix(6)) { category in
-                    CategoryCard(category: category)
+                    // ✅ Single NavigationLink wrapping CategoryCard
+                    NavigationLink {
+                        AllMealsView(
+                            viewModel: MealsViewModel(),
+                            filter: .category(category.strCategory),
+                            title: category.strCategory
+                        )
+                        .environmentObject(savedViewModel)
+                    } label: {
+                        CategoryCard(category: category)
+                    }
+                    .buttonStyle(.plain)
                 }
-                
-                // Small 3-dots navigation
+
                 NavigationLink {
                     AllCategoriesView(viewModel: viewModel)
+                        .environmentObject(savedViewModel)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.title3)
                         .padding(10)
-                        .foregroundColor(.green)  
+                        .foregroundColor(.green)
                         .background(.ultraThinMaterial)
                         .clipShape(Circle())
                 }
@@ -27,6 +37,7 @@ struct CategoryListView: View {
             .padding(.horizontal)
         }
         .onAppear {
+            guard viewModel.categories.isEmpty else { return }
             viewModel.loadCategories()
         }
     }

@@ -10,7 +10,7 @@ struct CategoriesResponse: Codable {
     let categories: [Category]?
 }
 
-struct Category: Codable, Identifiable {
+struct Category: Codable, Identifiable,Hashable {
     let idCategory: String
     let strCategory: String
     let strCategoryThumb: String?

@@ -5,6 +5,7 @@
 //  Created by Noha Ali Gomaa on 27/12/2025.
 //
 import Foundation
+// ✅ ADD THIS - Ingredient Model
 struct Ingredient: Identifiable {
     let name: String
     let measure: String

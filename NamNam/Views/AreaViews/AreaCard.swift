@@ -1,38 +1,28 @@
-//
-//  AreaCard.swift
-//  NamNam
-//
-//  Created by Noha Ali Gomaa on 18/02/2026.
-//
-
 import SwiftUI
 
 struct AreaCard: View {
-    var area : AreaItem
-    
+    var area: AreaItem
+
     var body: some View {
         VStack(spacing: 8) {
-            ZStack {
-                
+            Text(area.emoji)
+                .font(.system(size: 40))
+                // ✅ Same pop-out shadow as CategoryCard image
+                .shadow(color: .black.opacity(0.25), radius: 8, x: 0, y: 6)
+                .scaleEffect(1.05)
 
-                Circle()
-                    .fill(Color.green.opacity(0.2))
-                    .frame(width: 80, height: 80)
-                
-                Text(area.emoji) // emoji string
-                    .font(.system(size: 50)) // big emoji
-            
-            }
-
-            // Category Name
             Text(area.name)
-                .font(.headline)
-                .padding(12)
-                .fontWeight(.bold)
-                .foregroundColor(.black)
+                .font(.caption)
+                .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
-                .frame(width: 120)
+                .foregroundColor(.white)
         }
-        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity)
+        .padding()
+        // ✅ Same light green background as CategoryCard
+        .background(Color.green.opacity(0.65))
+        .cornerRadius(16)
+        // ✅ Same subtle card shadow
+        .shadow(color: .green.opacity(0.15), radius: 6, x: 0, y: 3)
     }
 }
