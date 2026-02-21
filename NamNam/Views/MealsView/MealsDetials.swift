@@ -10,6 +10,8 @@ struct MealDetailsView: View {
     @EnvironmentObject var savedViewModel: SavedMealViewModel
     @EnvironmentObject var authManager: AuthenticationManager  // ✅ Added
     @Environment(\.dismiss) private var dismiss
+    @State private var showRemoveFavoriteAlert = false
+    @State private var showRemoveScheduleAlert = false
     
     @State private var isFavorite = false
     @State private var showDatePicker = false
@@ -86,15 +88,14 @@ struct MealDetailsView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 HStack(spacing: 16) {
                     
-                    // ✅ Calendar Button — same logic as MealsCard
+                    // 📅 Calendar Button
                     Button {
                         if authManager.user == nil {
                             showGuestAlert = true
                             return
                         }
                         if isScheduled {
-                            savedViewModel.removeScheduled(id: mealID)
-                            isScheduled = false
+                            showRemoveScheduleAlert = true  // ✅ confirmation
                         } else {
                             showDatePicker = true
                         }
@@ -102,31 +103,64 @@ struct MealDetailsView: View {
                         Image(systemName: isScheduled ? "calendar.badge.checkmark" : "calendar")
                             .foregroundColor(isScheduled ? .blue : .white)
                     }
+                    .alert("Remove from Schedule?", isPresented: $showRemoveScheduleAlert) {
+                        Button("Remove", role: .destructive) {
+                            savedViewModel.removeScheduled(id: mealID)
+                            isScheduled = false
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Are you sure you want to remove this meal from your schedule?")
+                    }
                     
-                    // ✅ Favorite Button — same logic as MealsCard
+                    // ❤️ Favorite Button
                     Button {
                         if authManager.user == nil {
                             showGuestAlert = true
                             return
                         }
-                        withAnimation(.spring()) {
-                            isFavorite.toggle()
-                            if let meal = viewModel.meal {
-                                let mealForSaving = Meal(
-                                    idMeal: meal.idMeal,
-                                    strMeal: meal.strMeal,
-                                    strCategory: meal.strCategory,
-                                    strArea: meal.strArea,
-                                    strMealThumb: meal.strMealThumb
-                                )
-                                savedViewModel.toggleFavorite(meal: mealForSaving)
+                        if isFavorite {
+                            showRemoveFavoriteAlert = true  // ✅ confirmation
+                        } else {
+                            withAnimation(.spring()) {
+                                isFavorite = true
+                                if let meal = viewModel.meal {
+                                    let mealForSaving = Meal(
+                                        idMeal: meal.idMeal,
+                                        strMeal: meal.strMeal,
+                                        strCategory: meal.strCategory,
+                                        strArea: meal.strArea,
+                                        strMealThumb: meal.strMealThumb
+                                    )
+                                    savedViewModel.toggleFavorite(meal: mealForSaving)
+                                }
                             }
                         }
                     } label: {
                         Image(systemName: isFavorite ? "heart.fill" : "heart")
                             .foregroundColor(isFavorite ? .red : .white)
                             .scaleEffect(isFavorite ? 1.2 : 1.0)
-                            .animation(.spring(), value: isFavorite)  // ✅ Added animation
+                            .animation(.spring(), value: isFavorite)
+                    }
+                    .alert("Remove from Favorites?", isPresented: $showRemoveFavoriteAlert) {
+                        Button("Remove", role: .destructive) {
+                            withAnimation(.spring()) {
+                                isFavorite = false
+                                if let meal = viewModel.meal {
+                                    let mealForSaving = Meal(
+                                        idMeal: meal.idMeal,
+                                        strMeal: meal.strMeal,
+                                        strCategory: meal.strCategory,
+                                        strArea: meal.strArea,
+                                        strMealThumb: meal.strMealThumb
+                                    )
+                                    savedViewModel.toggleFavorite(meal: mealForSaving)
+                                }
+                            }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Are you sure you want to remove this meal from your favorites?")
                     }
                 }
             }

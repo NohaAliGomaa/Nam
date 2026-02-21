@@ -9,6 +9,8 @@ struct MealsCard: View {
     @State private var isScheduled = false
     @State private var isVisible = false
     @State private var showGuestAlert = false
+    @State private var showRemoveFavoriteAlert = false   // ✅ New
+    @State private var showRemoveScheduleAlert = false   // ✅ New
     
     var meal: Meal?
     
@@ -58,11 +60,9 @@ struct MealsCard: View {
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
-                
                 Text(meal?.strCategory ?? "")
                     .font(.headline)
                     .foregroundColor(.white)
-                
                 Text(meal?.strArea ?? "")
                     .font(.headline)
                     .foregroundColor(.white)
@@ -80,12 +80,9 @@ struct MealsCard: View {
                             showGuestAlert = true
                             return
                         }
-                        
                         if isScheduled {
-                            if let meal {
-                                savedViewModel.removeScheduled(id: meal.idMeal)
-                                isScheduled = false
-                            }
+                            // ✅ Ask confirmation before removing
+                            showRemoveScheduleAlert = true
                         } else {
                             showDatePicker = true
                         }
@@ -97,6 +94,18 @@ struct MealsCard: View {
                             .clipShape(Circle())
                     }
                     .buttonStyle(.borderless)
+                    // ✅ Remove schedule confirmation
+                    .alert("Remove from Schedule?", isPresented: $showRemoveScheduleAlert) {
+                        Button("Remove", role: .destructive) {
+                            if let meal {
+                                savedViewModel.removeScheduled(id: meal.idMeal)
+                                isScheduled = false
+                            }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Are you sure you want to remove \(meal?.strMeal ?? "this meal") from your schedule?")
+                    }
                     
                     // ❤️ Favorite Button
                     Button {
@@ -104,11 +113,15 @@ struct MealsCard: View {
                             showGuestAlert = true
                             return
                         }
-                        
-                        withAnimation(.spring()) {
-                            isFavorite.toggle()
-                            if let meal {
-                                savedViewModel.toggleFavorite(meal: meal)
+                        if isFavorite {
+                            // ✅ Ask confirmation before removing
+                            showRemoveFavoriteAlert = true
+                        } else {
+                            withAnimation(.spring()) {
+                                isFavorite = true
+                                if let meal {
+                                    savedViewModel.toggleFavorite(meal: meal)
+                                }
                             }
                         }
                     } label: {
@@ -118,8 +131,23 @@ struct MealsCard: View {
                             .background(Color.black.opacity(0.6))
                             .clipShape(Circle())
                             .scaleEffect(isFavorite ? 1.2 : 1.0)
+                            .animation(.spring(), value: isFavorite)
                     }
                     .buttonStyle(.borderless)
+                    // ✅ Remove favorite confirmation
+                    .alert("Remove from Favorites?", isPresented: $showRemoveFavoriteAlert) {
+                        Button("Remove", role: .destructive) {
+                            withAnimation(.spring()) {
+                                isFavorite = false
+                                if let meal {
+                                    savedViewModel.toggleFavorite(meal: meal)
+                                }
+                            }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Are you sure you want to remove \(meal?.strMeal ?? "this meal") from your favorites?")
+                    }
                 }
                 Spacer()
             }
@@ -153,12 +181,10 @@ struct MealsCard: View {
                 ZStack {
                     Color.black.opacity(0.4)
                         .ignoresSafeArea()
-                    
                     VStack(spacing: 20) {
                         Text("Sign In Required")
                             .font(.headline)
                             .bold()
-                        
                         VStack(spacing: 4) {
                             Text("Please sign in to add meals to favorites")
                             Text("or schedule them.")
@@ -166,7 +192,6 @@ struct MealsCard: View {
                         .font(.subheadline)
                         .multilineTextAlignment(.center)
                         .foregroundColor(.gray)
-                        
                         Button {
                             showGuestAlert = false
                         } label: {
@@ -191,8 +216,7 @@ struct MealsCard: View {
         }
     }
     
-    // MARK: - Schedule Sheet
-    
+    // MARK: - Schedule Sheet (same logic as MealDetailsView)
     var scheduleSheet: some View {
         VStack(spacing: 20) {
             Text("Schedule Meal")

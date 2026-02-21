@@ -33,7 +33,7 @@ class NotificationManager {
             [.year, .month, .day, .hour, .minute],
             from: date
         )
-        components.hour = 0  // notify at 9AM on that day
+        components.hour = 19 // notify at 9AM on that day
         components.minute = 30
 
         let trigger = UNCalendarNotificationTrigger(
